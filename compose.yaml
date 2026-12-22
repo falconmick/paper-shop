@@ -1,0 +1,24 @@
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:11.0.101
+    restart: unless-stopped
+    working_dir: /src
+    volumes:
+      - ./src/backend/PaperShop.Api:/src:ro
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        dotnet publish PaperShop.Api.csproj --artifacts-path /tmp/artifacts -o /tmp/app
+        cd /tmp/app
+        exec dotnet PaperShop.Api.dll
+    ports:
+      - "${PAPER_SHOP_API_BIND:-127.0.0.1:}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 3s
+      timeout: 2s
+      retries: 15

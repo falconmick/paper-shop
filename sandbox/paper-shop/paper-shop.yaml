@@ -1,0 +1,5 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Paper Shop development tools
+description: T3 Code, Node.js LTS and the .NET SDK for the Linux x64 Codex sandbox.

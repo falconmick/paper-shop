@@ -1,0 +1,24 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "defaultThreadEnvMode": "worktree",
+  "scripts": [
+    {
+      "name": "Restore API",
+      "icon": "configure",
+      "command": "dotnet restore src/backend/PaperShop.Api",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Start API",
+      "icon": "play",
+      "command": "bash scripts/api.sh start"
+    },
+    {
+      "name": "Stop API",
+      "icon": "configure",
+      "command": "bash scripts/api.sh stop",
+      "runOnSettle": true
+    }
+  ]
+}
