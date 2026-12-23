@@ -3,6 +3,7 @@ using JasperFx;
 using Marten;
 using Npgsql;
 using Wolverine;
+using Wolverine.FluentValidation;
 using Wolverine.Http;
 using Wolverine.Marten;
 
@@ -35,6 +36,7 @@ if (builder.Environment.IsDevelopment())
 builder.Host.UseWolverine(options =>
 {
     options.AutoBuildMessageStorageOnStartup = autoCreate;
+    options.UseFluentValidation();
 
     options.Policies.AutoApplyTransactions();
     options.Policies.UseDurableLocalQueues();
