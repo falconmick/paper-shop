@@ -1,4 +1,0 @@
-interface:
-  display_name: "Sandbox Push"
-  short_description: "Publish a devbox branch through a linked environment"
-  default_prompt: "Use $sandbox-push to publish my current devbox branch to origin."
