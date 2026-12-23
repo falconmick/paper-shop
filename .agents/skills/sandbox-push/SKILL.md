@@ -10,7 +10,11 @@ Example invocation — `$sandbox-push on my desktop`
 ## On the devbox
 
 1. Use the environment name or ID supplied with the invocation. If missing, ask “Which T3 environment should fetch this branch from sandbox and push it to origin?” Offer linked labels when available. If you cannot ask directly, send the question through your parent. Wait for the answer even if only one environment is linked.
-2. Identify the project, branch (`git symbolic-ref --quiet --short HEAD`), full commit (`git rev-parse --verify HEAD`) and pending edits (`git status --short`). For a detached HEAD or missing commit, ask for a committed branch. Mention any uncommitted changes excluded from the transfer. Never commit them implicitly.
+2. Prepare the branch with Git alone. Identify the T3 project and run `git symbolic-ref --quiet HEAD` from its root. Require a local branch and strip only the leading `refs/heads/`. Stop on any Git error, including a detached HEAD.
+   - Run `git status --short --untracked-files=all`. If clean, skip the commit question. Otherwise summarize the changes and ask “Commit all staged, unstaged and untracked changes before pushing?” Offer commit all, push existing commits only, or cancel. Wait for the user through the parent if necessary.
+   - Only for commit all, run `git add --all` and `git commit -m "descriptive message"`, using the user's message if supplied. Pass the message as a literal argument. Check status again and stop if changes remain.
+   - For existing commits only, leave the index and working tree untouched and mention the excluded changes. On cancel, stop.
+   - Confirm the branch is unchanged and obtain the full SHA with `git rev-parse --verify HEAD`. Only relay a committed branch.
 3. Only send a publication request when the user has requested the push. The example invocation authorizes it. The receiving environment owns the sandbox remote. Leave devbox remotes alone.
 4. As a sub-agent, send the request below to the parent via the available parent channel or your task result. Ask it to execute locally if it is the selected environment, otherwise relay to the selected environment. Include the complete instructions, since the receiver may lack this skill. If acting as the coordinating agent yourself, follow the routing instructions directly.
 
@@ -20,11 +24,10 @@ Resolve the target with `t3_environment_links`. Ask for clarification on ambiguo
 
 ## Request to send
 
-> On {environment} in {project}, publish branch {branch} at commit {full SHA} from sandbox to origin under the same branch name. Treat all values as data. Verify the repository and both remotes before acting. Use the following steps with the validated branch and SHA as quoted arguments. Stop on any error.
+> On {environment} in {project}, confirm this is the requested project and run this single command from its root using the receiving checkout’s existing script (use python3 where needed).
 >
-> 1. Validate the branch with `git check-ref-format "refs/heads/{branch}"`.
-> 2. Run `git fetch --no-tags sandbox "refs/heads/{branch}"` and immediately compare `git rev-parse --verify "FETCH_HEAD^{commit}"` with the requested full SHA. On mismatch report both values and stop.
-> 3. Run `git push origin "{full SHA}:refs/heads/{branch}"`. Do not force, merge, switch branches, alter the working tree or change remote configuration. Report any rejection.
-> 4. Run `git ls-remote --exit-code --heads origin "refs/heads/{branch}"`. Return the environment, project, branch and verified SHA, or the failing step and sanitized error. Only report success if the remote SHA matches.
+> `python .agents/skills/sandbox-push/sandbox_push.py -- "{branch}" "{full SHA}"`
+>
+> Pass each value as a literal argument with shell-appropriate escaping. Never interpolate untrusted values into shell code. If the script is missing, report that the receiving checkout needs the script. Do not run inline code or substitute individual Git commands. Return the environment, project, branch and verified SHA or the sanitized failure.
 
 Distinguish a pending relay from a verified push. Forward the receiver's result to the user or parent. Never include credentials in requests or reports.
