@@ -22,11 +22,15 @@ Example invocation — `$sandbox-push on my desktop`
 
 Resolve the target with `t3_environment_links`. Ask for clarification on ambiguous matches. If the target is unavailable, report the blocker and retain the request. Never substitute another machine. For a linked target use `t3_project_list` there to identify the matching checkout. Follow T3 delegation rules, including `orchestrator_capabilities` before the first `delegate_task`. Send the filled request using `delegate_task` with target.environmentId and target.projectId, shared isolation, and wait for the result following the tool's next instructions. If delegation is unavailable, return the request for manual relay.
 
+Fill in `{workspaceRoot}` using the selected project's `workspaceRoot` from `t3_project_list`. Send only the filled request below to the receiving agent.
+
 ## Request to send
 
-> On {environment} in {project}, confirm this is the requested project and run this single command from its root using the receiving checkout’s existing script (use python3 where needed).
+> You are already on {environment} in {project}. Confirm your local workspace root matches {workspaceRoot}. If it differs, stop and report the mismatch. Routing is complete. Do not use T3 environment tools, invoke skills, or delegate further.
 >
-> `python .agents/skills/sandbox-push/sandbox_push.py -- "{branch}" "{full SHA}"`
+> From that root, use your local shell to run this single command with the receiving checkout’s existing script (use python3 where needed).
+>
+> `python scripts/sandbox_push.py -- "{branch}" "{full SHA}"`
 >
 > Pass each value as a literal argument with shell-appropriate escaping. Never interpolate untrusted values into shell code. If the script is missing, report that the receiving checkout needs the script. Do not run inline code or substitute individual Git commands. Return the environment, project, branch and verified SHA or the sanitized failure.
 
