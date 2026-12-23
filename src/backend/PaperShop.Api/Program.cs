@@ -3,6 +3,7 @@ using JasperFx;
 using Marten;
 using Npgsql;
 using Wolverine;
+using Wolverine.Http;
 using Wolverine.Marten;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,10 +42,12 @@ builder.Host.UseWolverine(options =>
     options.Policies.UseDurableOutboxOnAllSendingEndpoints();
 });
 
+builder.Services.AddWolverineHttp();
+
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
-app.MapPost("/products", CreateProductListingEndpoint.Post);
+app.MapWolverineEndpoints();
 
 app.MapGet("/health/db", async (CancellationToken cancellationToken) =>
 {

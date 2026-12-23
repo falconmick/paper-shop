@@ -1,5 +1,6 @@
 using Marten;
 using Wolverine;
+using Wolverine.Http;
 
 namespace PaperShop.Api.Products;
 
@@ -37,6 +38,7 @@ public static class CreateProductListingHandler
 
 public static class CreateProductListingEndpoint
 {
+    [WolverinePost("/products")]
     public static async Task<IResult> Post(CreateProductListing command, IMessageBus bus, CancellationToken ct)
     {
         var result = await bus.InvokeAsync<CreateProductListingResult>(command, ct);

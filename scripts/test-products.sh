@@ -23,7 +23,7 @@ post() {
 post '{}' 400
 post '{"name":" ","description":" ","price":-1,"stock":-1}' 400
 python3 -c 'import json,sys; assert set(json.load(open(sys.argv[1]))["errors"]) == {"name","description","price","stock"}' "$body"
-post '{"name":"Paper","description":"A4","price":1,"stock":1.5}' 400
+post '{"name":"Paper","description":"A4","price":1,"stock":1.5}' 422
 post '{"name":" Paper ","description":"A4","price":2.99,"stock":10}' 201
 id=$(python3 - "$body" <<'PY'
 import json, sys, uuid
