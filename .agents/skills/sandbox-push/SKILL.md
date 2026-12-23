@@ -28,6 +28,8 @@ Fill in `{workspaceRoot}` using the selected project's `workspaceRoot` from `t3_
 
 > You are already on {environment} in {project}. Routing is complete. Do not inspect Git state, locate or verify the checkout root, or run separate Git commands. Invoke the script directly from the selected project checkout; it validates its own root, remotes, fetched commit and push result. T3 may place you in a worktree whose path differs from the registered project workspace root. Do not stop for that difference. If the script cannot be found or Python cannot launch it, report the exact blocker without attempting a substitute. Do not use T3 environment tools, invoke skills, or delegate further.
 >
+> On Windows with a read-only Codex sandbox or restricted network access, set `sandbox_permissions` to `require_escalated` on the first shell call for the command below. Explain that the script needs to launch Python, update local Git refs and contact both remotes. Request access for this invocation only. If approval is denied, stop and report the denial. Only try another launcher if Python itself failed to start, using the same permission setting.
+>
 > Use your local shell to run this single command with the receiving checkout’s existing script (use the Python launcher available in that environment). If `python` cannot start, try another Python launcher already available there (such as `py -3` on Windows) with the same script and literal arguments. Report the exact blocker only after available launchers fail. Do not fall back to manually running Git commands.
 >
 > `python scripts/sandbox_push.py -- "{branch}" "{full SHA}"`
