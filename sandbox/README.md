@@ -67,28 +67,6 @@ Release the Windows port with `sbx port unpublish paper-shop 127.0.0.1:5080:5080
 
 ## Run the example in a worktree
 
-### Test with T3
-
-Open the worktree in T3 Desktop using the Paper Shop SSH environment. Run the
-following commands in the T3 terminal from the worktree root:
-
-```bash
-dotnet build src/backend/PaperShop.Api
-bash scripts/api.sh start
-```
-
-Use the URL printed by `start` to send a request to the API. The root endpoint
-(`GET /`) returns `Hello World!`. If you are testing from Windows, find the
-forwarded port in T3's **Servers** list and open its forwarded URL. After code
-changes, run `start` again to republish the source before testing. When finished,
-stop the stack:
-
-```bash
-bash scripts/api.sh stop
-```
-
-### Run the example directly
-
 Run these commands at the root of a Linux worktree.
 
 ```bash
