@@ -72,21 +72,49 @@ Run these commands at the root of a Linux worktree.
 ```bash
 dotnet build src/backend/PaperShop.Api
 bash scripts/api.sh start
-# Use the printed URL to test the API. GET / returns Hello World!
+# GET / at the printed API URL returns Hello World!
+bash scripts/api.sh db-url
+bash scripts/api.sh psql -c 'select current_database()'
 bash scripts/api.sh stop
 ```
 
-Start republishes the current source into a disposable container. Run it again
-after edits. Each checkout gets a separate Compose project and dynamic loopback
-port. T3 can forward the displayed port from its Servers list. For example,
+The T3 Start API and Stop API actions use the same script. Always use the
+script so the full checkout path determines the Compose project, network,
+PostgreSQL 18 volume and API hostname. Start republishes the API after edits.
+Stop removes the containers and API alias and keeps the database volume.
+Moving a checkout changes its identity.
+
+Inside the sandbox, Portless serves `http://paper-shop-<id>.localhost:1355/`.
+All worktrees share one loopback HTTP proxy, which stays up after stop.
+The script uses npx to fetch Portless on first use. The direct API address
+also works if the proxy is unavailable. Docker assigns separate loopback
+ports for HTTP and PostgreSQL that can change when containers are recreated.
+
+Use `db-url` for a sandbox database client or `psql` for an interactive shell.
+The API container gets `ConnectionStrings__Postgres` pointing to
+`postgres:5432` on its private Compose network. The example API does not
+query it yet. The credentials are for local development only.
+
+Optional Windows access uses the direct API port. For example,
 if the sandbox port is 32768, run this in Windows and open http://127.0.0.1:5081/.
 
 ```powershell
 ssh -N -L 127.0.0.1:5081:127.0.0.1:32768 paper-shop.sbx
 ```
 
-The settle action stops the current stack. Stop it manually before deleting a
-worktree if that action did not run. The VM, Docker engine and Git metadata are
+For disposable agent checks, use **Test API and PostgreSQL** or run
+`bash scripts/api.sh test`. Each invocation creates a separate Compose project,
+calls `GET /health/db` and removes its containers, network, database volume
+and Portless alias on exit. The endpoint returns the database name and
+user tables, or HTTP 503 when PostgreSQL is unavailable. To run additional
+checks before cleanup, append a command, for example
+`bash scripts/api.sh test bash -c 'curl -fsS "$API_URL/"'`.
+The command receives `API_URL` and `DATABASE_URL`.
+
+An agent finishing its turn can leave a persistent stack running. T3 has a
+Stop API action configured for settlement, but delegated worktrees can skip
+it. Run `bash scripts/api.sh stop` before deleting a persistent worktree.
+A forced kill or VM crash can bypass shell cleanup. The VM, Docker engine and Git metadata are
 shared. Worktrees do not provide a security boundary between agents.
 
 ## Create another VM

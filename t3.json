@@ -10,6 +10,12 @@
       "async": false
     },
     {
+      "name": "Test API and PostgreSQL",
+      "icon": "play",
+      "command": "bash scripts/api.sh test",
+      "stopOnSettle": true
+    },
+    {
       "name": "Start API",
       "icon": "play",
       "command": "bash scripts/api.sh start"
