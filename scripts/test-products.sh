@@ -35,4 +35,10 @@ PY
 post "{\"id\":\"$id\",\"name\":\"Paper\",\"description\":\"Sample\",\"price\":0,\"stock\":0}" 201
 [[ $(query "select count(*) from marten.mt_doc_productlisting") == 2 ]]
 [[ $(query "select coalesce(data->>'Price', data->>'price') from marten.mt_doc_productlisting where id = '$id'") == 2.99 ]]
+[[ $(query "select count(*) from marten.mt_events") == 2 ]]
+[[ $(query "select count(distinct e.stream_id)
+            from marten.mt_events e
+            join marten.mt_doc_productlisting p on p.id = e.stream_id
+            where e.version = 1 and e.type = 'product_listing_created'
+              and p.data @> e.data") == 2 ]]
 echo "Product creation checks passed"

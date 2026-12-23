@@ -1,3 +1,4 @@
+using JasperFx.Events.Projections;
 using PaperShop.Api.Products;
 using JasperFx;
 using Marten;
@@ -18,7 +19,7 @@ var marten = builder.Services.AddMarten(options =>
 {
     options.Connection(connectionString);
     options.DatabaseSchemaName = "marten";
-    options.Schema.For<ProductListing>();
+    options.Projections.Snapshot<ProductListing>(SnapshotLifecycle.Inline);
     options.AutoCreateSchemaObjects = autoCreate;
 });
 marten.UseLightweightSessions()

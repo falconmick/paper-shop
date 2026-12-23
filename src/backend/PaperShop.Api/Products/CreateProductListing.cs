@@ -1,11 +1,17 @@
 using FluentValidation;
-using Marten;
 using Wolverine;
 using Wolverine.Http;
+using Wolverine.Marten;
 
 namespace PaperShop.Api.Products;
 
-public sealed record ProductListing(Guid Id, string Name, string Description, decimal Price, int Stock);
+public sealed record ProductListingCreated(Guid Id, string Name, string Description, decimal Price, int Stock);
+
+public sealed record ProductListing(Guid Id, string Name, string Description, decimal Price, int Stock)
+{
+    public static ProductListing Create(ProductListingCreated created) =>
+        new(created.Id, created.Name, created.Description, created.Price, created.Stock);
+}
 
 public sealed record CreateProductListing(
     string? Name, string? Description, decimal? Price, int? Stock);
@@ -23,12 +29,12 @@ public sealed class CreateProductListingValidator : AbstractValidator<CreateProd
 
 public static class CreateProductListingHandler
 {
-    public static ProductListing Handle(CreateProductListing command, IDocumentSession session)
+    public static (ProductListing, IStartStream, OutgoingMessages) Handle(CreateProductListing command)
     {
-        var listing = new ProductListing(Guid.CreateVersion7(), command.Name!.Trim(),
+        var created = new ProductListingCreated(Guid.CreateVersion7(), command.Name!.Trim(),
             command.Description!.Trim(), command.Price!.Value, command.Stock!.Value);
-        session.Insert(listing);
-        return listing;
+        var stream = MartenOps.StartStream<ProductListing>(created.Id, created);
+        return (ProductListing.Create(created), stream, new OutgoingMessages { created });
     }
 }
 
