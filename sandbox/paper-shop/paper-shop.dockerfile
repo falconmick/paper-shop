@@ -23,3 +23,5 @@ COPY --from=tools /usr/local/ /usr/local/
 COPY --from=tools /opt/paper-shop-t3/ /opt/paper-shop-t3/
 COPY --from=tools /usr/lib/x86_64-linux-gnu/libatomic.so.1* /usr/lib/x86_64-linux-gnu/
 COPY --from=tools /usr/lib/x86_64-linux-gnu/libicu*.so.76* /usr/lib/x86_64-linux-gnu/
+COPY --chmod=0755 paper-shop-key.sh /usr/local/bin/paper-shop-key
+COPY --chmod=0644 github_known_hosts /usr/local/etc/paper-shop-github-hosts

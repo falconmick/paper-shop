@@ -3,3 +3,10 @@ schemaVersion: "3"
 kind: mixin
 displayName: Paper Shop development tools
 description: T3 Code, Node.js LTS and the .NET SDK for the Linux x64 Codex sandbox.
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - command: /usr/local/bin/paper-shop-key --ensure
+          user: agent
+          description: Create the Paper Shop deploy key if missing

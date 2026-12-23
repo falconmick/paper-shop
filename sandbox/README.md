@@ -13,12 +13,38 @@ or a token into chat. SSH automatically starts a stopped VM.
 In T3 Desktop, open **Settings → Environments → Add environment → SSH** and
 enter `paper-shop.sbx`. Select **Paper Shop** on that machine. In project settings,
 leave the workspace default on Inherit or select New worktree. Import the actions
-from `t3.json` if prompted. With no Git remote, choose local `main` as the base.
+from `t3.json` if prompted. Choose `origin/main` once GitHub access is set up.
 Use a new worktree per chat. Existing Windows chats stay on Windows.
 
 For Rider or WebStorm, try Remote Development over SSH with the same alias and
 open the worktree path printed by `git rev-parse --show-toplevel`. Use the
 OpenSSH configuration. An SFTP check alone does not verify the JetBrains client.
+
+## Grant the VM access to Paper Shop
+
+The kit creates a separate Ed25519 key for each VM at startup. Restarting the
+same VM reuses the key. All its worktrees share it. The key is outside the
+checkout and is never built into the image. Only register the **public** key.
+
+1. Run `./sandbox/Show-DeployKey.ps1` in Windows or ask the agent in the VM
+   to run `paper-shop-key`. Both print the public key and the repository link.
+2. Open [Deploy keys](https://github.com/falconmick/paper-shop/settings/keys),
+   select **Add deploy key**, name it after the VM and paste the full
+   `ssh-ed25519` line. Leave write access off for fetch-only work.
+3. For feature-branch pushes, first enforce an active [branch ruleset](https://github.com/falconmick/paper-shop/settings/rules)
+   for `main` restricting updates, deletion and force pushes. Allow only the
+   intended maintainers to bypass it. A writable deploy key alone cannot restrict
+   which branches it can update. Only enable **Allow write access** once protected.
+4. From Windows, verify with
+   `ssh paper-shop.sbx 'cd ~/workspace/paper-shop && git fetch origin main'`.
+   Retry the failed T3 worktree after the fetch succeeds. Until then, use
+   local `main` with **Start from origin** off for work that can use the local copy.
+
+After pushing a feature branch, the agent can return a GitHub compare link
+for you to open the pull request. SSH authentication alone cannot create PRs.
+Remove the VM's deploy key in GitHub when retiring it. Recreating a VM requires
+registering its new key. Keep Windows SSH-agent forwarding disabled to prevent
+sandbox processes from using your personal identities.
 
 ## Windows demo
 
@@ -65,10 +91,10 @@ The settle action stops the current stack. Stop it manually before deleting a
 worktree if that action did not run. The VM, Docker engine and Git metadata are
 shared. Worktrees do not provide a security boundary between agents.
 
-## Recreate the starter
+## Create another VM
 
-Use a fresh sandbox name. This initializes the example from the original Windows
-files. For an existing project, restore its Git backup instead. Stopping the VM
+Use a fresh sandbox name. Initialization imports the committed Windows `main`
+branch and its Git history, excluding uncommitted changes. Stopping the VM
 preserves its disk. Removing it deletes private checkouts, credentials, T3 state
 and Docker data. Back up work outside the sandbox before removal.
 
@@ -83,10 +109,11 @@ if ($LASTEXITCODE) { docker buildx create --name paper-shop-kit --driver docker-
 $env:BUILDX_BUILDER = 'paper-shop-kit'
 sbx create --name paper-shop-new --skills off --static-mcp none --kit ./sandbox/paper-shop codex
 ./sandbox/Initialize.ps1 -Name paper-shop-new
+./sandbox/Show-DeployKey.ps1 -Name paper-shop-new
 ./sandbox/Connect.ps1 -Name paper-shop-new
 ```
 
-Initialization copies only the listed starter files and sets the repository's
-Git identity from Windows. It refuses an existing checkout. No remote is created.
-Docker's SSH agent forwarding is an independent host setting. Check
-`sbx settings get ssh.agentForwardingEnabled` before granting access to agents.
+Initialization refuses to overwrite an existing checkout. It uses your Windows
+Git author name and email and sets the VM's SSH origin to `falconmick/paper-shop`.
+The VM pins [GitHub's published Ed25519 host key](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
+Docker's `ssh.agentForwardingEnabled` setting applies to all local sandboxes.
