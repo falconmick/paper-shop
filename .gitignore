@@ -4,3 +4,4 @@
 .vs/
 .env
 node_modules/
+/artifacts/bobcat/

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/backend/PaperShop.Api/PaperShop.Api.csproj" />
+  <Project Path="src/backend/PaperShop.Specs/PaperShop.Specs.csproj" />
+</Solution>
