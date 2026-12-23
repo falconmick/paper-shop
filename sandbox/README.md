@@ -41,6 +41,8 @@ Release the Windows port with `sbx port unpublish paper-shop 127.0.0.1:5080:5080
 
 ## Run the example in a worktree
 
+Testing was performed from T3.
+
 Run these commands at the root of a Linux worktree.
 
 ```bash
