@@ -1,3 +1,4 @@
+using PaperShop.Api.Products;
 using JasperFx;
 using Marten;
 using Npgsql;
@@ -15,6 +16,7 @@ var marten = builder.Services.AddMarten(options =>
 {
     options.Connection(connectionString);
     options.DatabaseSchemaName = "marten";
+    options.Schema.For<ProductListing>();
     options.AutoCreateSchemaObjects = autoCreate;
 });
 marten.UseLightweightSessions()
@@ -42,6 +44,7 @@ builder.Host.UseWolverine(options =>
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
+app.MapPost("/products", CreateProductListingEndpoint.Post);
 
 app.MapGet("/health/db", async (CancellationToken cancellationToken) =>
 {
