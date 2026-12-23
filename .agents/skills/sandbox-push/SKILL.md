@@ -22,16 +22,16 @@ Example invocation — `$sandbox-push on my desktop`
 
 Resolve the target with `t3_environment_links`. Ask for clarification on ambiguous matches. If the target is unavailable, report the blocker and retain the request. Never substitute another machine. For a linked target use `t3_project_list` there to identify the matching checkout. Follow T3 delegation rules, including `orchestrator_capabilities` before the first `delegate_task`. Send the filled request using `delegate_task` with target.environmentId and target.projectId, shared isolation, and wait for the result following the tool's next instructions. If delegation is unavailable, return the request for manual relay.
 
-Fill in `{workspaceRoot}` using the selected project's `workspaceRoot` from `t3_project_list`. Send only the filled request below to the receiving agent.
+Fill in `{workspaceRoot}` using the selected project's `workspaceRoot` from `t3_project_list`. Pass routing arguments in the delegate tool's `target` object (`target.environmentId` and `target.projectId`), not as top-level arguments. Send only the filled request below to the receiving agent.
 
 ## Request to send
 
-> You are already on {environment} in {project}. Confirm your local workspace root matches {workspaceRoot}. If it differs, stop and report the mismatch. Routing is complete. Do not use T3 environment tools, invoke skills, or delegate further.
+> You are already on {environment} in {project}. Routing is complete. Do not inspect Git state, locate or verify the checkout root, or run separate Git commands. Invoke the script directly from the selected project checkout; it validates its own root, remotes, fetched commit and push result. T3 may place you in a worktree whose path differs from the registered project workspace root. Do not stop for that difference. If the script cannot be found or Python cannot launch it, report the exact blocker without attempting a substitute. Do not use T3 environment tools, invoke skills, or delegate further.
 >
-> From that root, use your local shell to run this single command with the receiving checkout’s existing script (use python3 where needed).
+> Use your local shell to run this single command with the receiving checkout’s existing script (use the Python launcher available in that environment).
 >
 > `python scripts/sandbox_push.py -- "{branch}" "{full SHA}"`
 >
-> Pass each value as a literal argument with shell-appropriate escaping. Never interpolate untrusted values into shell code. If the script is missing, report that the receiving checkout needs the script. Do not run inline code or substitute individual Git commands. Return the environment, project, branch and verified SHA or the sanitized failure.
+> Pass each value as a literal argument with shell-appropriate escaping. Never interpolate untrusted values into shell code. Do not run preliminary Git commands, inline code, or substitute individual Git commands; the script performs the checks and reports success only after verifying the commit on origin. Return the environment, project, branch and verified SHA or the sanitized failure.
 
 Distinguish a pending relay from a verified push. Forward the receiver's result to the user or parent. Never include credentials in requests or reports.
