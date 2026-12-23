@@ -54,6 +54,8 @@ The main checkout serves a separate demo on Windows loopback. From PowerShell:
 Invoke-RestMethod -Uri http://127.0.0.1:5080/ -Method Get
 ```
 
+A successful request prints `Hello World!`.
+
 To recreate the demo on an initialized VM, run these commands from Windows:
 
 ```powershell
