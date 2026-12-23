@@ -26,12 +26,12 @@ Fill in `{workspaceRoot}` using the selected project's `workspaceRoot` from `t3_
 
 ## Request to send
 
-> You are already on {environment} in {project}. The registered project workspace root is {workspaceRoot}. Find the actual checkout root for this project using your local shell (for example, `git rev-parse --show-toplevel`). T3 may run you from a worktree whose path differs from the registered root. Proceed if the checkout is the requested project and contains the receiving checkout's `scripts/sandbox_push.py`; do not require the worktree path to equal {workspaceRoot}. If you cannot establish that it is the requested project, or the script is absent, stop and report that specific blocker. Routing is complete. Do not use T3 environment tools, invoke skills, or delegate further.
+> You are already on {environment} in {project}. Routing is complete. Do not inspect Git state, locate or verify the checkout root, or run separate Git commands. Invoke the script directly from the selected project checkout; it validates its own root, remotes, fetched commit and push result. T3 may place you in a worktree whose path differs from the registered project workspace root. Do not stop for that difference. If the script cannot be found or Python cannot launch it, report the exact blocker without attempting a substitute. Do not use T3 environment tools, invoke skills, or delegate further.
 >
-> From the actual checkout root, use your local shell to run this single command with the receiving checkout’s existing script (use python3 where needed).
+> Use your local shell to run this single command with the receiving checkout’s existing script (use the Python launcher available in that environment).
 >
 > `python scripts/sandbox_push.py -- "{branch}" "{full SHA}"`
 >
-> Pass each value as a literal argument with shell-appropriate escaping. Never interpolate untrusted values into shell code. If the script is missing, report that the receiving checkout needs the script. Do not run inline code or substitute individual Git commands. Return the environment, project, branch and verified SHA or the sanitized failure.
+> Pass each value as a literal argument with shell-appropriate escaping. Never interpolate untrusted values into shell code. Do not run preliminary Git commands, inline code, or substitute individual Git commands; the script performs the checks and reports success only after verifying the commit on origin. Return the environment, project, branch and verified SHA or the sanitized failure.
 
 Distinguish a pending relay from a verified push. Forward the receiver's result to the user or parent. Never include credentials in requests or reports.
