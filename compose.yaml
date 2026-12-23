@@ -26,6 +26,7 @@ services:
     volumes:
       - ./src/backend/PaperShop.Api:/src:ro
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Postgres: "Host=postgres;Database=paper_shop;Username=paper_shop;Password=local_dev"
       ASPNETCORE_URLS: http://0.0.0.0:8080
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"

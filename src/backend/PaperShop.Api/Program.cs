@@ -1,16 +1,50 @@
+using JasperFx;
+using Marten;
 using Npgsql;
+using Wolverine;
+using Wolverine.Marten;
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("Postgres");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("ConnectionStrings:Postgres is required.");
+
+var autoCreate = builder.Environment.IsDevelopment() ? AutoCreate.CreateOrUpdate : AutoCreate.None;
+
+var marten = builder.Services.AddMarten(options =>
+{
+    options.Connection(connectionString);
+    options.DatabaseSchemaName = "marten";
+    options.AutoCreateSchemaObjects = autoCreate;
+});
+marten.UseLightweightSessions()
+    .IntegrateWithWolverine(options =>
+    {
+        // If multiple services share this database, give each its own inbox/outbox schema.
+        // Services exchanging messages through PostgreSQL queues must share the transport schema.
+        options.MessageStorageSchemaName = "wolverine";
+        options.TransportSchemaName = "wolverine";
+    });
+
+if (builder.Environment.IsDevelopment())
+    marten.ApplyAllDatabaseChangesOnStartup();
+
+builder.Host.UseWolverine(options =>
+{
+    options.AutoBuildMessageStorageOnStartup = autoCreate;
+
+    options.Policies.AutoApplyTransactions();
+    options.Policies.UseDurableLocalQueues();
+    options.Policies.UseDurableInboxOnAllListeners();
+    options.Policies.UseDurableOutboxOnAllSendingEndpoints();
+});
+
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
 
-app.MapGet("/health/db", async (IConfiguration configuration, CancellationToken cancellationToken) =>
+app.MapGet("/health/db", async (CancellationToken cancellationToken) =>
 {
-    var connectionString = configuration.GetConnectionString("Postgres");
-    if (string.IsNullOrWhiteSpace(connectionString))
-        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
-
     try
     {
         await using var connection = new NpgsqlConnection(connectionString);
@@ -33,4 +67,4 @@ app.MapGet("/health/db", async (IConfiguration configuration, CancellationToken 
     }
 });
 
-app.Run();
+return await app.RunJasperFxCommands(args);
