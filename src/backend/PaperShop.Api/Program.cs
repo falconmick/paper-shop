@@ -20,6 +20,8 @@ var marten = builder.Services.AddMarten(options =>
 marten.UseLightweightSessions()
     .IntegrateWithWolverine(options =>
     {
+        // If multiple services share this database, give each its own inbox/outbox schema.
+        // Services exchanging messages through PostgreSQL queues must share the transport schema.
         options.MessageStorageSchemaName = "wolverine";
         options.TransportSchemaName = "wolverine";
     });
