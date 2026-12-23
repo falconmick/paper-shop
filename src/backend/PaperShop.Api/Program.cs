@@ -1,7 +1,11 @@
+using JasperFx.Events.Projections;
+using PaperShop.Api.Products;
 using JasperFx;
 using Marten;
 using Npgsql;
 using Wolverine;
+using Wolverine.FluentValidation;
+using Wolverine.Http;
 using Wolverine.Marten;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +19,7 @@ var marten = builder.Services.AddMarten(options =>
 {
     options.Connection(connectionString);
     options.DatabaseSchemaName = "marten";
+    options.Projections.Snapshot<ProductListing>(SnapshotLifecycle.Inline);
     options.AutoCreateSchemaObjects = autoCreate;
 });
 marten.UseLightweightSessions()
@@ -32,6 +37,7 @@ if (builder.Environment.IsDevelopment())
 builder.Host.UseWolverine(options =>
 {
     options.AutoBuildMessageStorageOnStartup = autoCreate;
+    options.UseFluentValidation();
 
     options.Policies.AutoApplyTransactions();
     options.Policies.UseDurableLocalQueues();
@@ -39,9 +45,12 @@ builder.Host.UseWolverine(options =>
     options.Policies.UseDurableOutboxOnAllSendingEndpoints();
 });
 
+builder.Services.AddWolverineHttp();
+
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
+app.MapWolverineEndpoints();
 
 app.MapGet("/health/db", async (CancellationToken cancellationToken) =>
 {

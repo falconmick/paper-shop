@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="WolverineFx.Http" Version="7.4.1" />
+    <PackageReference Include="WolverineFx.Http.FluentValidation" Version="7.4.1" />
     <PackageReference Include="WolverineFx.Marten" Version="7.4.1" />
     <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.1" />
   </ItemGroup>
