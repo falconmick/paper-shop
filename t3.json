@@ -16,6 +16,12 @@
       "stopOnSettle": true
     },
     {
+      "name": "Run Bobcat specs",
+      "icon": "play",
+      "command": "bash scripts/specs.sh",
+      "stopOnSettle": true
+    },
+    {
       "name": "Start API",
       "icon": "play",
       "command": "bash scripts/api.sh start"

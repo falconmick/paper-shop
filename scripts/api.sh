@@ -18,7 +18,7 @@ portless() {
 }
 
 database_url() {
-  echo "postgresql://paper_shop:local_dev@$("${compose[@]}" port postgres 5432)/paper_shop"
+  echo "postgresql://paper_shop:local_dev@$1/paper_shop"
 }
 
 stop_stack() {
@@ -45,12 +45,15 @@ case "${1:-}" in
     else
       echo "Portless unavailable. Use the direct API address below." >&2
     fi
-    DATABASE_URL=$(database_url)
+    postgres_address=$("${compose[@]}" port postgres 5432)
+    DATABASE_URL=$(database_url "$postgres_address")
     echo "$DATABASE_URL"
     echo "http://$address/"
     if [[ $1 == test ]]; then
       shift
       export API_URL DATABASE_URL
+      # Alba starts the API in-process and needs an Npgsql connection string.
+      export PAPER_SHOP_TEST_POSTGRES="Host=${postgres_address%:*};Port=${postgres_address##*:};Database=paper_shop;Username=paper_shop;Password=local_dev"
       curl -fsS "$API_URL/health/db"
       echo
       if (( $# )); then
@@ -58,7 +61,7 @@ case "${1:-}" in
       fi
     fi
     ;;
-  db-url) database_url ;;
+  db-url) database_url "$("${compose[@]}" port postgres 5432)" ;;
   psql) shift; "${compose[@]}" exec postgres psql -U paper_shop -d paper_shop "$@" ;;
   stop) stop_stack ;;
   *) echo "Usage: bash scripts/api.sh start|stop|db-url|psql|test [command ...]" >&2; exit 2 ;;
