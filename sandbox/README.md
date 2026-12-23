@@ -102,8 +102,19 @@ if the sandbox port is 32768, run this in Windows and open http://127.0.0.1:5081
 ssh -N -L 127.0.0.1:5081:127.0.0.1:32768 paper-shop.sbx
 ```
 
-The settle action stops the current stack. Stop it manually before deleting a
-worktree if that action did not run. The VM, Docker engine and Git metadata are
+For disposable agent checks, use **Test API and PostgreSQL** or run
+`bash scripts/api.sh test`. Each invocation creates a separate Compose project,
+calls `GET /health/db` and removes its containers, network, database volume
+and Portless alias on exit. The endpoint returns the database name and
+user tables, or HTTP 503 when PostgreSQL is unavailable. To run additional
+checks before cleanup, append a command, for example
+`bash scripts/api.sh test bash -c 'curl -fsS "$API_URL/"'`.
+The command receives `API_URL` and `DATABASE_URL`.
+
+An agent finishing its turn can leave a persistent stack running. T3 has a
+Stop API action configured for settlement, but delegated worktrees can skip
+it. Run `bash scripts/api.sh stop` before deleting a persistent worktree.
+A forced kill or VM crash can bypass shell cleanup. The VM, Docker engine and Git metadata are
 shared. Worktrees do not provide a security boundary between agents.
 
 ## Create another VM
