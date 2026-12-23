@@ -72,13 +72,30 @@ Run these commands at the root of a Linux worktree.
 ```bash
 dotnet build src/backend/PaperShop.Api
 bash scripts/api.sh start
-# Use the printed URL to test the API. GET / returns Hello World!
+# GET / at the printed API URL returns Hello World!
+bash scripts/api.sh db-url
+bash scripts/api.sh psql -c 'select current_database()'
 bash scripts/api.sh stop
 ```
 
-Start republishes the current source into a disposable container. Run it again
-after edits. Each checkout gets a separate Compose project and dynamic loopback
-port. T3 can forward the displayed port from its Servers list. For example,
+The T3 Start API and Stop API actions use the same script. Always use the
+script so the full checkout path determines the Compose project, network,
+PostgreSQL 18 volume and API hostname. Start republishes the API after edits.
+Stop removes the containers and API alias and keeps the database volume.
+Moving a checkout changes its identity.
+
+Inside the sandbox, Portless serves `http://paper-shop-<id>.localhost:1355/`.
+All worktrees share one loopback HTTP proxy, which stays up after stop.
+The script uses npx to fetch Portless on first use. The direct API address
+also works if the proxy is unavailable. Docker assigns separate loopback
+ports for HTTP and PostgreSQL that can change when containers are recreated.
+
+Use `db-url` for a sandbox database client or `psql` for an interactive shell.
+The API container gets `ConnectionStrings__Postgres` pointing to
+`postgres:5432` on its private Compose network. The example API does not
+query it yet. The credentials are for local development only.
+
+Optional Windows access uses the direct API port. For example,
 if the sandbox port is 32768, run this in Windows and open http://127.0.0.1:5081/.
 
 ```powershell
