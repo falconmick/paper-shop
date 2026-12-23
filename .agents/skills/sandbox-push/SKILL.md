@@ -20,7 +20,7 @@ Example invocation — `$sandbox-push on my desktop`
 
 ## Routing for the coordinator
 
-Resolve the target with `t3_environment_links`. Ask for clarification on ambiguous matches. If the target is unavailable, report the blocker and retain the request. Never substitute another machine. For a linked target use `t3_project_list` there to identify the matching checkout. Follow T3 delegation rules, including `orchestrator_capabilities` before the first `delegate_task`. Send the filled request using `delegate_task` with target.environmentId and target.projectId, shared isolation, and wait for the result following the tool's next instructions. If delegation is unavailable, return the request for manual relay.
+Resolve the target with `t3_environment_links`. Ask for clarification on ambiguous matches. If the target is unavailable, report the blocker and retain the request. Never substitute another machine. For a linked target use `t3_project_list` there to identify the matching checkout. Follow T3 delegation rules, including `orchestrator_capabilities` before the first `delegate_task`. Call the direct `mcp__t3_code_direct.delegate_task` tool in the commentary channel. Do not try delegation through `functions.exec` or `tools.*`: delegate tools are not callable from the exec JavaScript namespace. Send the filled request with target.environmentId and target.projectId, shared isolation, and wait for the result following the tool's next instructions. If the direct delegate tool is unavailable, return the request for manual relay.
 
 Fill in `{workspaceRoot}` using the selected project's `workspaceRoot` from `t3_project_list`. Pass routing arguments in the delegate tool's `target` object (`target.environmentId` and `target.projectId`), not as top-level arguments. Send only the filled request below to the receiving agent.
 
@@ -28,7 +28,7 @@ Fill in `{workspaceRoot}` using the selected project's `workspaceRoot` from `t3_
 
 > You are already on {environment} in {project}. Routing is complete. Do not inspect Git state, locate or verify the checkout root, or run separate Git commands. Invoke the script directly from the selected project checkout; it validates its own root, remotes, fetched commit and push result. T3 may place you in a worktree whose path differs from the registered project workspace root. Do not stop for that difference. If the script cannot be found or Python cannot launch it, report the exact blocker without attempting a substitute. Do not use T3 environment tools, invoke skills, or delegate further.
 >
-> Use your local shell to run this single command with the receiving checkout’s existing script (use the Python launcher available in that environment).
+> Use your local shell to run this single command with the receiving checkout’s existing script (use the Python launcher available in that environment). If `python` cannot start, try another Python launcher already available there (such as `py -3` on Windows) with the same script and literal arguments. Report the exact blocker only after available launchers fail. Do not fall back to manually running Git commands.
 >
 > `python scripts/sandbox_push.py -- "{branch}" "{full SHA}"`
 >
